@@ -308,10 +308,10 @@ conn.close()
 print(count)
 " 2>/dev/null || echo "0")
 
-    if [ "$ACHIEVEMENT_COUNT" = "14" ]; then
+    if [ "$ACHIEVEMENT_COUNT" = "28" ]; then
         echo "✅ Initialized with $ACHIEVEMENT_COUNT achievements"
     else
-        echo "⚠️  Warning: Expected 14 achievements, found $ACHIEVEMENT_COUNT"
+        echo "⚠️  Warning: Expected 28 achievements, found $ACHIEVEMENT_COUNT"
     fi
 else
     echo "❌ Database file not created"
@@ -333,7 +333,7 @@ if command -v python3 &> /dev/null; then
 fi
 echo "  ✅ Virtual environment: venv/"
 echo "  ✅ Python packages: fastapi, uvicorn, sqlalchemy, pydantic, python-dateutil"
-echo "  ✅ Database: typing.db with 14 achievements"
+echo "  ✅ Database: typing.db with 28 achievements"
 echo ""
 echo "🚀 To start the app:"
 echo "   ./start.sh"
@@ -494,7 +494,7 @@ To transfer your existing data to a new computer:
 - ⌨️ Multiple profiles with independent progress
 - 🎯 Adaptive drill mode targeting problem keys
 - 📊 Detailed analytics and progress tracking
-- 🏆 Achievement system with 14 unlockable achievements
+- 🏆 Achievement system with 28 unlockable achievements
 - 💾 Automatic backups
 - 🚀 <5ms keystroke latency
 - 📴 Works completely offline
