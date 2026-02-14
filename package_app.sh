@@ -1,0 +1,327 @@
+#!/bin/bash
+# Package Typing Practice App for deployment to another computer
+
+echo "📦 Packaging Typing Practice App..."
+
+# Create package directory
+PACKAGE_NAME="typing-practice-app-$(date +%Y%m%d)"
+PACKAGE_DIR="./${PACKAGE_NAME}"
+
+# Verification function
+verify_package_contents() {
+    local pkg_dir=$1
+
+    echo "🔍 Verifying package contents..."
+
+    # Check content files exist
+    local content_count=$(find "${pkg_dir}/backend/data/content" -type f 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$content_count" -ne 7 ]; then
+        echo "⚠️  Warning: Expected 7 content files, found $content_count"
+    else
+        echo "✅ Content files: $content_count"
+    fi
+
+    # Check for database files (should be none)
+    if find "${pkg_dir}" -name "*.db*" 2>/dev/null | grep -q .; then
+        echo "❌ Error: Database files found in package"
+        find "${pkg_dir}" -name "*.db*"
+        exit 1
+    else
+        echo "✅ No database files"
+    fi
+
+    # Check for backups directory (should not exist)
+    if [ -d "${pkg_dir}/backend/data/backups" ]; then
+        echo "❌ Error: Backups directory found in package"
+        exit 1
+    else
+        echo "✅ No backups directory"
+    fi
+
+    echo "✅ Package verification passed"
+}
+
+mkdir -p "${PACKAGE_DIR}"
+
+echo "📋 Copying files..."
+
+# Create directory structure
+mkdir -p "${PACKAGE_DIR}/backend/data"
+
+# Copy backend files (excluding data directory for now)
+cp -r backend/app "${PACKAGE_DIR}/backend/"
+cp backend/__init__.py "${PACKAGE_DIR}/backend/" 2>/dev/null || true
+cp backend/requirements.txt "${PACKAGE_DIR}/backend/"
+
+# Copy only content from data directory (exclude db files and backups)
+if [ -d backend/data/content ]; then
+    cp -r backend/data/content "${PACKAGE_DIR}/backend/data/"
+    echo "✅ Copied practice content (books, quotes, facts, etc.)"
+else
+    echo "⚠️  Warning: backend/data/content not found"
+fi
+
+# Copy frontend
+cp -r frontend "${PACKAGE_DIR}/"
+
+# Copy root files
+cp run.py "${PACKAGE_DIR}/"
+cp README.md "${PACKAGE_DIR}/"
+cp initialize_achievements.py "${PACKAGE_DIR}/"
+cp manage_profiles.py "${PACKAGE_DIR}/"
+
+echo "✅ File copying complete"
+
+# Create setup script for new computer
+cat > "${PACKAGE_DIR}/setup.sh" << 'SETUPEOF'
+#!/bin/bash
+# Setup script for Typing Practice App
+
+echo "🚀 Setting up Typing Practice App..."
+
+# Check Python version
+PYTHON_VERSION=$(python3 --version 2>&1 | grep -oP '(?<=Python )\d+\.\d+' || echo "0.0")
+REQUIRED_VERSION="3.9"
+
+if [ "$(printf '%s\n' "$REQUIRED_VERSION" "$PYTHON_VERSION" | sort -V | head -n1)" != "$REQUIRED_VERSION" ]; then
+    echo "❌ Python 3.9 or higher is required. Current: $PYTHON_VERSION"
+    exit 1
+fi
+
+echo "✅ Python version: $PYTHON_VERSION"
+
+# Create virtual environment
+echo "📦 Creating virtual environment..."
+python3 -m venv venv
+
+# Activate virtual environment
+source venv/bin/activate
+
+# Install dependencies
+echo "📥 Installing dependencies..."
+pip install --upgrade pip
+pip install -r backend/requirements.txt
+
+echo ""
+echo "✅ Setup complete!"
+echo ""
+echo "To start the app:"
+echo "  ./start.sh"
+echo ""
+SETUPEOF
+
+# Create start script
+cat > "${PACKAGE_DIR}/start.sh" << 'STARTEOF'
+#!/bin/bash
+# Start Typing Practice App
+
+# Check if venv exists
+if [ ! -d "venv" ]; then
+    echo "❌ Virtual environment not found. Please run ./setup.sh first"
+    exit 1
+fi
+
+# Activate virtual environment
+source venv/bin/activate
+
+# Start the app
+echo "🚀 Starting Typing Practice App..."
+echo "📍 Open your browser to: http://127.0.0.1:8000"
+echo "📚 API docs at: http://127.0.0.1:8000/docs"
+echo ""
+echo "Press Ctrl+C to stop the server"
+echo ""
+
+python run.py
+STARTEOF
+
+# Create Windows setup script
+cat > "${PACKAGE_DIR}/setup.bat" << 'SETUPBATEOF'
+@echo off
+REM Setup script for Typing Practice App (Windows)
+
+echo Setting up Typing Practice App...
+
+REM Check Python
+python --version >nul 2>&1
+if errorlevel 1 (
+    echo Python is not installed or not in PATH
+    echo Please install Python 3.9 or higher from python.org
+    pause
+    exit /b 1
+)
+
+REM Create virtual environment
+echo Creating virtual environment...
+python -m venv venv
+
+REM Activate and install dependencies
+echo Installing dependencies...
+call venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+pip install -r backend\requirements.txt
+
+echo.
+echo Setup complete!
+echo.
+echo To start the app, run: start.bat
+echo.
+pause
+SETUPBATEOF
+
+# Create Windows start script
+cat > "${PACKAGE_DIR}/start.bat" << 'STARTBATEOF'
+@echo off
+REM Start Typing Practice App (Windows)
+
+if not exist venv (
+    echo Virtual environment not found. Please run setup.bat first
+    pause
+    exit /b 1
+)
+
+call venv\Scripts\activate.bat
+
+echo Starting Typing Practice App...
+echo Open your browser to: http://127.0.0.1:8000
+echo API docs at: http://127.0.0.1:8000/docs
+echo.
+echo Press Ctrl+C to stop the server
+echo.
+
+python run.py
+STARTBATEOF
+
+# Create README for deployment
+cat > "${PACKAGE_DIR}/DEPLOYMENT.md" << 'READMEEOF'
+# Typing Practice App - Deployment Guide
+
+## Quick Start
+
+### macOS/Linux:
+```bash
+# 1. Run setup (one time only)
+chmod +x setup.sh start.sh
+./setup.sh
+
+# 2. Start the app
+./start.sh
+
+# 3. Open browser to http://127.0.0.1:8000
+```
+
+### Windows:
+```cmd
+# 1. Run setup (one time only)
+setup.bat
+
+# 2. Start the app
+start.bat
+
+# 3. Open browser to http://127.0.0.1:8000
+```
+
+## First Time Setup
+
+1. **Initialize Achievements** (one time):
+   - Mac/Linux: `./venv/bin/python initialize_achievements.py`
+   - Windows: `venv\Scripts\python.exe initialize_achievements.py`
+
+## Requirements
+
+- **Python 3.9 or higher**
+- **Operating System**: macOS, Linux, or Windows
+- **Disk Space**: ~50MB
+- **Internet**: Only needed for initial setup (to download Python packages)
+
+## Transferring Your Data
+
+Your profiles and practice data are stored in `backend/data/typing.db`
+
+To transfer your existing data to a new computer:
+1. Copy the entire folder to the new computer
+2. Your data will be preserved in the `backend/data/` directory
+
+## Troubleshooting
+
+**"Python not found"**
+- Install Python 3.9+ from python.org
+- On macOS: `brew install python3`
+- On Linux: `sudo apt install python3`
+
+**"Port 8000 already in use"**
+- Close any other apps using port 8000
+- Or edit `run.py` to use a different port
+
+**"Module not found" errors**
+- Run setup script again: `./setup.sh` or `setup.bat`
+- Make sure virtual environment is activated
+
+## Features
+
+- ⌨️ Multiple profiles with independent progress
+- 🎯 Adaptive drill mode targeting problem keys
+- 📊 Detailed analytics and progress tracking
+- 🏆 Achievement system with 14 unlockable achievements
+- 💾 Automatic backups
+- 🚀 <5ms keystroke latency
+- 📴 Works completely offline
+
+## Support
+
+For issues, check the main README.md or run:
+```bash
+python manage_profiles.py list  # List all profiles
+```
+
+---
+
+**Happy Typing! ⌨️✨**
+READMEEOF
+
+# Make scripts executable
+chmod +x "${PACKAGE_DIR}/setup.sh"
+chmod +x "${PACKAGE_DIR}/start.sh"
+
+# Exclude unnecessary files
+echo "🧹 Cleaning up..."
+rm -rf "${PACKAGE_DIR}/backend/__pycache__"
+rm -rf "${PACKAGE_DIR}/backend/app/__pycache__"
+find "${PACKAGE_DIR}" -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+find "${PACKAGE_DIR}" -name "*.pyc" -delete 2>/dev/null || true
+find "${PACKAGE_DIR}" -name ".DS_Store" -delete 2>/dev/null || true
+
+# Verify package contents
+verify_package_contents "${PACKAGE_DIR}"
+
+# Create archive
+echo "📦 Creating archive..."
+if command -v zip &> /dev/null; then
+    zip -r "${PACKAGE_NAME}.zip" "${PACKAGE_DIR}" -q
+    echo "✅ Created: ${PACKAGE_NAME}.zip"
+elif command -v tar &> /dev/null; then
+    tar -czf "${PACKAGE_NAME}.tar.gz" "${PACKAGE_DIR}"
+    echo "✅ Created: ${PACKAGE_NAME}.tar.gz"
+else
+    echo "⚠️  No compression tool found. Package directory created: ${PACKAGE_DIR}"
+fi
+
+echo ""
+echo "📦 Package complete!"
+echo ""
+echo "📂 Package location:"
+pwd
+echo ""
+echo "📋 To deploy on another computer:"
+echo "  1. Copy the .zip or .tar.gz file to the new computer"
+echo "  2. Extract the archive"
+echo "  3. Run setup.sh (Mac/Linux) or setup.bat (Windows)"
+echo "  4. Run start.sh (Mac/Linux) or start.bat (Windows)"
+echo ""
+echo "💡 The package includes:"
+echo "  ✅ Complete application code"
+echo "  ✅ Setup scripts with automated prerequisite installation"
+echo "  ✅ Practice content (books, quotes, facts, jokes, proverbs, songs, speeches)"
+echo "  ✅ Documentation"
+echo "  ❌ NO user data (fresh database will be created on target Mac)"
+echo ""
