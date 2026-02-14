@@ -428,83 +428,168 @@ STARTBATEOF
 cat > "${PACKAGE_DIR}/DEPLOYMENT.md" << 'READMEEOF'
 # Typing Practice App - Deployment Guide
 
-## Quick Start
+## Quick Start (Automated Setup)
 
-### macOS/Linux:
+### macOS:
 ```bash
-# 1. Run setup (one time only)
+# 1. Extract the package
+unzip typing-practice-app-YYYYMMDD.zip
+cd typing-practice-app-YYYYMMDD
+
+# 2. Run automated setup (one time only)
 chmod +x setup.sh start.sh
 ./setup.sh
 
-# 2. Start the app
+# The setup script will automatically:
+#   - Install Homebrew (if not present)
+#   - Install Python 3.9+ (if not present)
+#   - Create virtual environment
+#   - Install all Python dependencies
+#   - Initialize fresh database with achievements
+
+# 3. Start the app
 ./start.sh
 
-# 3. Open browser to http://127.0.0.1:8000
+# 4. Open browser to http://127.0.0.1:8000
 ```
 
-### Windows:
-```cmd
-# 1. Run setup (one time only)
-setup.bat
+## What Gets Installed
 
-# 2. Start the app
-start.bat
+The automated setup script will check for and install:
 
-# 3. Open browser to http://127.0.0.1:8000
-```
-
-## First Time Setup
-
-1. **Initialize Achievements** (one time):
-   - Mac/Linux: `./venv/bin/python initialize_achievements.py`
-   - Windows: `venv\Scripts\python.exe initialize_achievements.py`
+- **Homebrew** - Package manager for macOS (if not already installed)
+- **Python 3.9+** - Programming language runtime (installs Python 3.11 if needed)
+- **Virtual Environment** - Isolated Python environment in `venv/`
+- **Python Packages**:
+  - fastapi - Web framework
+  - uvicorn - ASGI server
+  - sqlalchemy - Database toolkit
+  - pydantic - Data validation
+  - python-dateutil - Date utilities
+- **Fresh Database** - typing.db with 28 achievements
 
 ## Requirements
 
-- **Python 3.9 or higher**
-- **Operating System**: macOS, Linux, or Windows
-- **Disk Space**: ~50MB
-- **Internet**: Only needed for initial setup (to download Python packages)
-
-## Transferring Your Data
-
-Your profiles and practice data are stored in `backend/data/typing.db`
-
-To transfer your existing data to a new computer:
-1. Copy the entire folder to the new computer
-2. Your data will be preserved in the `backend/data/` directory
+- **macOS 10.13 or higher**
+- **Internet connection** - Only needed during initial setup to download packages
+- **~200MB disk space** - For Python, packages, and app
+- **Admin password** - May be required for Homebrew installation
 
 ## Troubleshooting
 
-**"Python not found"**
-- Install Python 3.9+ from python.org
-- On macOS: `brew install python3`
-- On Linux: `sudo apt install python3`
+### Setup Failures
+
+The setup script includes automatic retry logic. If a step fails:
+- **[r] Retry** - Try the step again (useful for temporary network issues)
+- **[s] Skip** - Skip this step and continue (not recommended)
+- **[m] Manual** - Show manual installation instructions
+- **[q] Quit** - Exit setup
+
+### Common Issues
+
+**"Command not found: brew" after Homebrew installation**
+- Close Terminal and open a new window
+- Or run: `eval "$(/opt/homebrew/bin/brew shellenv)"` (Apple Silicon)
+- Or run: `eval "$(/usr/local/bin/brew shellenv)"` (Intel Mac)
+
+**"Python version too old"**
+- The setup script will automatically install Python 3.11
+- If manual installation needed: `brew install python@3.11`
+
+**"pip install failed"**
+- Check internet connection
+- Retry the setup script - it will skip already-completed steps
+- Manual install: `source venv/bin/activate && pip install -r backend/requirements.txt`
 
 **"Port 8000 already in use"**
 - Close any other apps using port 8000
 - Or edit `run.py` to use a different port
 
-**"Module not found" errors**
-- Run setup script again: `./setup.sh` or `setup.bat`
-- Make sure virtual environment is activated
+**"Permission denied" errors**
+- Run: `chmod +x setup.sh start.sh`
+- You may need to enter your admin password during Homebrew installation
+
+### Starting Fresh
+
+If you want to completely reset:
+```bash
+# Remove virtual environment and database
+rm -rf venv/
+rm -f backend/data/typing.db
+
+# Run setup again
+./setup.sh
+```
+
+## Data Management
+
+### Fresh Installation
+This package includes:
+- ✅ All practice content (books, quotes, facts, jokes, proverbs, songs, speeches)
+- ✅ Application code and configuration
+- ❌ NO user profiles or progress data
+
+The setup script creates a fresh database automatically.
+
+### Transferring User Data
+
+If you want to transfer your existing profiles from another computer:
+
+1. On the **old computer**, copy your database:
+   ```bash
+   cp backend/data/typing.db ~/Desktop/typing-backup.db
+   ```
+
+2. Transfer `typing-backup.db` to the **new computer**
+
+3. On the **new computer**, after running setup:
+   ```bash
+   cp ~/Desktop/typing-backup.db backend/data/typing.db
+   ```
 
 ## Features
 
-- ⌨️ Multiple profiles with independent progress
-- 🎯 Adaptive drill mode targeting problem keys
-- 📊 Detailed analytics and progress tracking
-- 🏆 Achievement system with 28 unlockable achievements
-- 💾 Automatic backups
-- 🚀 <5ms keystroke latency
-- 📴 Works completely offline
+- ⌨️ **Multiple profiles** with independent progress tracking
+- 🎯 **Adaptive drill mode** targeting your problem keys
+- 📊 **Detailed analytics** and progress visualization
+- 🏆 **Achievement system** with 28 unlockable achievements
+- 💾 **Automatic backups** of your progress
+- 🚀 **<5ms keystroke latency** for accurate WPM measurement
+- 📴 **Works completely offline** after initial setup
+- 🎨 **Diverse content** - books, quotes, facts, jokes, proverbs, songs, speeches
+
+## Manual Profile Management
+
+```bash
+# List all profiles
+./venv/bin/python manage_profiles.py list
+
+# Create a new profile
+./venv/bin/python manage_profiles.py create "Profile Name"
+
+# Delete a profile
+./venv/bin/python manage_profiles.py delete <profile_id>
+```
+
+## Uninstalling
+
+To completely remove the app:
+```bash
+# From the app directory
+rm -rf venv/
+rm -rf backend/data/
+
+# If you want to remove Homebrew and Python (affects other apps!)
+# brew uninstall python@3.11
+# /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
+```
 
 ## Support
 
-For issues, check the main README.md or run:
-```bash
-python manage_profiles.py list  # List all profiles
-```
+For issues or questions:
+1. Check this DEPLOYMENT.md file
+2. See README.md for detailed feature documentation
+3. Check the error messages - they include helpful troubleshooting steps
 
 ---
 
