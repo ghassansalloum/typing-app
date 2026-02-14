@@ -192,6 +192,42 @@ show_manual_steps() {
     echo ""
 }
 
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🍺 Checking Homebrew..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+if command -v brew &> /dev/null; then
+    BREW_VERSION=$(brew --version | head -1)
+    echo "✅ Homebrew already installed: $BREW_VERSION"
+else
+    echo "📦 Homebrew not found - installing..."
+    echo ""
+    echo "Homebrew is a package manager for macOS that we'll use to install Python."
+    echo "This is safe and recommended by Apple developers."
+    echo ""
+
+    # Install Homebrew with retry logic
+    retry_command "Install Homebrew" \
+        '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" < /dev/null'
+
+    # Add Homebrew to PATH for this session (for Apple Silicon Macs)
+    if [ -f /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    fi
+
+    # Verify Homebrew installation
+    if command -v brew &> /dev/null; then
+        BREW_VERSION=$(brew --version | head -1)
+        echo "✅ Homebrew installed successfully: $BREW_VERSION"
+    else
+        echo "❌ Homebrew installation failed"
+        show_manual_steps "Install Homebrew"
+        exit 1
+    fi
+fi
+
+echo ""
+
 # Check Python version
 PYTHON_VERSION=$(python3 --version 2>&1 | sed -n 's/Python \([0-9]*\.[0-9]*\).*/\1/p')
 PYTHON_VERSION=${PYTHON_VERSION:-0.0}
