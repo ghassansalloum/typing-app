@@ -6,6 +6,7 @@ import { api } from '../core/api.js';
 import { state } from '../core/state.js';
 import { TypingArea } from '../components/typing-area.js';
 import { VirtualKeyboard } from '../components/virtual-keyboard.js';
+import achievementPopup from '../components/achievement-popup.js';
 
 export async function practiceView() {
     const mainContent = document.getElementById('main-content');
@@ -164,6 +165,20 @@ export async function practiceView() {
             // Update profile stats (refetch)
             const updatedProfile = await api.getProfile(profile.id);
             state.setCurrentProfile(updatedProfile);
+
+            // Check for achievement unlocks
+            try {
+                const achievementData = await api.checkAchievements(profile.id);
+                console.log('Achievement check:', achievementData);
+
+                if (achievementData.newly_unlocked && achievementData.newly_unlocked.length > 0) {
+                    // Show achievement popups
+                    achievementPopup.showMultiple(achievementData.newly_unlocked);
+                }
+            } catch (achievementError) {
+                console.error('Error checking achievements:', achievementError);
+                // Don't fail the whole session if achievement check fails
+            }
 
             // Show completion card
             showSessionComplete(results);

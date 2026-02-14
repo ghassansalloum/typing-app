@@ -8,9 +8,9 @@ import { router } from './core/router.js';
 
 // Import views
 import { practiceView } from './views/practice.js';
+import { achievementsView } from './views/achievements.js';
 // import { homeView } from './views/home.js';
 // import { analyticsView } from './views/analytics.js';
-// import { achievementsView } from './views/achievements.js';
 
 /**
  * Initialize the application
@@ -45,7 +45,7 @@ async function init() {
     router.register('home', homeViewPlaceholder);
     router.register('practice', practiceView);  // Using real practice view now
     router.register('analytics', analyticsViewPlaceholder);
-    router.register('achievements', achievementsViewPlaceholder);
+    router.register('achievements', achievementsView);  // Using real achievements view now
 
     // Handle initial route
     router.handleRoute();

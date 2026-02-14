@@ -151,6 +151,14 @@ async def complete_session(
     analytics = AnalyticsEngine(db)
     analytics.update_user_patterns(profile.id, completion_data.keystroke_data)
 
+    # Check for achievement unlocks
+    from app.services.achievement_manager import AchievementManager
+    achievement_manager = AchievementManager(db)
+    newly_unlocked = achievement_manager.check_achievements(profile.id)
+
+    if newly_unlocked:
+        print(f"🏆 User {profile.id} unlocked {len(newly_unlocked)} achievements!")
+
     db.commit()
     db.refresh(session)
 

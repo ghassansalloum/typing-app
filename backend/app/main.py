@@ -33,11 +33,12 @@ if os.path.exists(frontend_path):
     app.mount("/static", StaticFiles(directory=frontend_path), name="static")
 
 # Import and include routers
-from app.api import profiles, practice, content
+from app.api import profiles, practice, content, achievements
 
 app.include_router(profiles.router, prefix="/api/profiles", tags=["profiles"])
 app.include_router(practice.router, prefix="/api/sessions", tags=["sessions"])
 app.include_router(content.router, prefix="/api/content", tags=["content"])
+app.include_router(achievements.router, prefix="/api/achievements", tags=["achievements"])
 
 @app.get("/")
 async def root():
