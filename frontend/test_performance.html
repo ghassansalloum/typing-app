@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Test - Typing Practice App</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+        }
+        .test-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #444;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        .results {
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+        .pass {
+            color: #22c55e;
+            font-weight: 600;
+        }
+        .fail {
+            color: #ef4444;
+            font-weight: 600;
+        }
+        .warn {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .metric:last-child {
+            border-bottom: none;
+        }
+        .typing-test-area {
+            padding: 20px;
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+        .instruction {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        #keypress-display {
+            min-height: 100px;
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>⚡ Performance Test Suite</h1>
+        <p class="subtitle">Verify < 5ms keystroke latency and other performance targets</p>
+
+        <!-- Test 1: Keystroke Latency -->
+        <div class="test-section">
+            <div class="test-title">Test 1: Keystroke Latency (Target: &lt;5ms)</div>
+            <div class="instruction">
+                Click "Start Test" and type quickly. The test will measure 50 keystrokes.
+            </div>
+            <button id="start-latency-test">Start Keystroke Test</button>
+            <div class="typing-test-area" id="latency-test-area" style="display:none;">
+                <div id="keypress-display"></div>
+            </div>
+            <div class="results" id="latency-results"></div>
+        </div>
+
+        <!-- Test 2: DOM Update Performance -->
+        <div class="test-section">
+            <div class="test-title">Test 2: DOM Update Performance</div>
+            <div class="instruction">
+                Tests how quickly the DOM can be updated (character highlighting).
+            </div>
+            <button id="start-dom-test">Start DOM Test</button>
+            <div class="results" id="dom-results"></div>
+        </div>
+
+        <!-- Test 3: API Response Time -->
+        <div class="test-section">
+            <div class="test-title">Test 3: API Response Time (Target: &lt;50ms)</div>
+            <div class="instruction">
+                Tests API endpoint response times.
+            </div>
+            <button id="start-api-test">Start API Test</button>
+            <div class="results" id="api-results"></div>
+        </div>
+
+        <!-- Test 4: Memory Usage -->
+        <div class="test-section">
+            <div class="test-title">Test 4: Memory Usage</div>
+            <div class="instruction">
+                Checks browser memory usage (requires Chrome DevTools).
+            </div>
+            <button id="start-memory-test">Check Memory</button>
+            <div class="results" id="memory-results"></div>
+        </div>
+    </div>
+
+    <script>
+        // Test 1: Keystroke Latency
+        document.getElementById('start-latency-test').addEventListener('click', () => {
+            const btn = document.getElementById('start-latency-test');
+            const testArea = document.getElementById('latency-test-area');
+            const display = document.getElementById('keypress-display');
+            const results = document.getElementById('latency-results');
+
+            btn.disabled = true;
+            testArea.style.display = 'block';
+            display.textContent = 'Type anything... (50 keys)';
+            display.focus();
+
+            const latencies = [];
+            let keyCount = 0;
+            const maxKeys = 50;
+
+            const handler = (e) => {
+                const eventTime = e.timeStamp;
+                const renderStart = performance.now();
+
+                // Simulate visual feedback (like highlighting)
+                display.textContent += e.key;
+
+                const renderEnd = performance.now();
+                const latency = renderEnd - eventTime;
+
+                latencies.push(latency);
+                keyCount++;
+
+                if (keyCount >= maxKeys) {
+                    document.removeEventListener('keydown', handler);
+
+                    // Calculate stats
+                    const avg = latencies.reduce((a, b) => a + b, 0) / latencies.length;
+                    const max = Math.max(...latencies);
+                    const min = Math.min(...latencies);
+                    const under5ms = latencies.filter(l => l < 5).length;
+                    const percentage = (under5ms / latencies.length * 100).toFixed(1);
+
+                    const passed = avg < 5;
+
+                    results.innerHTML = `
+                        <div class="metric">
+                            <span>Average Latency:</span>
+                            <span class="${passed ? 'pass' : 'fail'}">${avg.toFixed(2)}ms</span>
+                        </div>
+                        <div class="metric">
+                            <span>Min / Max:</span>
+                            <span>${min.toFixed(2)}ms / ${max.toFixed(2)}ms</span>
+                        </div>
+                        <div class="metric">
+                            <span>Under 5ms:</span>
+                            <span class="${percentage > 95 ? 'pass' : 'warn'}">${under5ms}/${latencies.length} (${percentage}%)</span>
+                        </div>
+                        <div class="metric">
+                            <span>Result:</span>
+                            <span class="${passed ? 'pass' : 'fail'}">${passed ? '✅ PASS' : '❌ FAIL'}</span>
+                        </div>
+                    `;
+
+                    testArea.style.display = 'none';
+                    btn.disabled = false;
+                }
+            };
+
+            display.textContent = '';
+            document.addEventListener('keydown', handler);
+        });
+
+        // Test 2: DOM Update Performance
+        document.getElementById('start-dom-test').addEventListener('click', async () => {
+            const btn = document.getElementById('start-dom-test');
+            const results = document.getElementById('dom-results');
+
+            btn.disabled = true;
+            results.innerHTML = 'Running test...';
+
+            const iterations = 1000;
+            const testDiv = document.createElement('div');
+            document.body.appendChild(testDiv);
+
+            const startTime = performance.now();
+
+            for (let i = 0; i < iterations; i++) {
+                testDiv.textContent = `Character ${i}`;
+                testDiv.style.color = i % 2 === 0 ? 'green' : 'red';
+            }
+
+            const endTime = performance.now();
+            const totalTime = endTime - startTime;
+            const avgTime = totalTime / iterations;
+
+            document.body.removeChild(testDiv);
+
+            const passed = avgTime < 1;
+
+            results.innerHTML = `
+                <div class="metric">
+                    <span>Total Time:</span>
+                    <span>${totalTime.toFixed(2)}ms</span>
+                </div>
+                <div class="metric">
+                    <span>Average per Update:</span>
+                    <span class="${passed ? 'pass' : 'warn'}">${avgTime.toFixed(3)}ms</span>
+                </div>
+                <div class="metric">
+                    <span>Updates per Second:</span>
+                    <span>${(1000 / avgTime).toFixed(0)}</span>
+                </div>
+                <div class="metric">
+                    <span>Result:</span>
+                    <span class="${passed ? 'pass' : 'warn'}">${passed ? '✅ PASS' : '⚠️ ACCEPTABLE'}</span>
+                </div>
+            `;
+
+            btn.disabled = false;
+        });
+
+        // Test 3: API Response Time
+        document.getElementById('start-api-test').addEventListener('click', async () => {
+            const btn = document.getElementById('start-api-test');
+            const results = document.getElementById('api-results');
+
+            btn.disabled = true;
+            results.innerHTML = 'Testing API endpoints...';
+
+            const endpoints = [
+                { name: 'Health Check', url: '/health' },
+                { name: 'Random Content', url: '/api/content/random' },
+            ];
+
+            const timings = [];
+
+            for (const endpoint of endpoints) {
+                const start = performance.now();
+                try {
+                    const response = await fetch(`http://127.0.0.1:8000${endpoint.url}`);
+                    const end = performance.now();
+                    const time = end - start;
+
+                    timings.push({
+                        name: endpoint.name,
+                        time: time,
+                        status: response.status,
+                        passed: time < 50
+                    });
+                } catch (error) {
+                    timings.push({
+                        name: endpoint.name,
+                        time: 0,
+                        status: 'ERROR',
+                        passed: false
+                    });
+                }
+            }
+
+            const avgTime = timings.reduce((sum, t) => sum + t.time, 0) / timings.length;
+            const allPassed = timings.every(t => t.passed);
+
+            let html = '';
+            timings.forEach(t => {
+                html += `
+                    <div class="metric">
+                        <span>${t.name}:</span>
+                        <span class="${t.passed ? 'pass' : 'fail'}">${t.time.toFixed(2)}ms (${t.status})</span>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="metric">
+                    <span>Average Response Time:</span>
+                    <span class="${allPassed ? 'pass' : 'warn'}">${avgTime.toFixed(2)}ms</span>
+                </div>
+                <div class="metric">
+                    <span>Result:</span>
+                    <span class="${allPassed ? 'pass' : 'fail'}">${allPassed ? '✅ PASS' : '❌ FAIL'}</span>
+                </div>
+            `;
+
+            results.innerHTML = html;
+            btn.disabled = false;
+        });
+
+        // Test 4: Memory Usage
+        document.getElementById('start-memory-test').addEventListener('click', () => {
+            const btn = document.getElementById('start-memory-test');
+            const results = document.getElementById('memory-results');
+
+            btn.disabled = true;
+
+            if (performance.memory) {
+                const memInfo = performance.memory;
+                const usedMB = (memInfo.usedJSHeapSize / 1048576).toFixed(2);
+                const totalMB = (memInfo.totalJSHeapSize / 1048576).toFixed(2);
+                const limitMB = (memInfo.jsHeapSizeLimit / 1048576).toFixed(2);
+
+                const passed = memInfo.usedJSHeapSize < 50 * 1048576; // Under 50MB
+
+                results.innerHTML = `
+                    <div class="metric">
+                        <span>Used Memory:</span>
+                        <span class="${passed ? 'pass' : 'warn'}">${usedMB} MB</span>
+                    </div>
+                    <div class="metric">
+                        <span>Total Allocated:</span>
+                        <span>${totalMB} MB</span>
+                    </div>
+                    <div class="metric">
+                        <span>Memory Limit:</span>
+                        <span>${limitMB} MB</span>
+                    </div>
+                    <div class="metric">
+                        <span>Result:</span>
+                        <span class="${passed ? 'pass' : 'warn'}">${passed ? '✅ EXCELLENT' : '⚠️ ACCEPTABLE'}</span>
+                    </div>
+                `;
+            } else {
+                results.innerHTML = `
+                    <div class="metric">
+                        <span>Status:</span>
+                        <span class="warn">⚠️ Memory API not available (use Chrome with --enable-precise-memory-info)</span>
+                    </div>
+                `;
+            }
+
+            btn.disabled = false;
+        });
+    </script>
+</body>
+</html>
