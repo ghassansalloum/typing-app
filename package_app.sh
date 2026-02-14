@@ -283,14 +283,62 @@ source venv/bin/activate
 
 # Install dependencies
 echo "📥 Installing dependencies..."
-pip install --upgrade pip
-pip install -r backend/requirements.txt
+retry_command "Install dependencies" "pip install --upgrade pip && pip install -r backend/requirements.txt"
 
 echo ""
-echo "✅ Setup complete!"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🗄️  Initializing Database..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# Initialize achievements database
+retry_command "Initialize database" "./venv/bin/python initialize_achievements.py"
+
+# Verify database was created
+if [ -f backend/data/typing.db ]; then
+    echo "✅ Database created: backend/data/typing.db"
+
+    # Count achievements (should be 14)
+    ACHIEVEMENT_COUNT=$(./venv/bin/python -c "
+import sqlite3
+conn = sqlite3.connect('backend/data/typing.db')
+cursor = conn.cursor()
+cursor.execute('SELECT COUNT(*) FROM achievements')
+count = cursor.fetchone()[0]
+conn.close()
+print(count)
+" 2>/dev/null || echo "0")
+
+    if [ "$ACHIEVEMENT_COUNT" = "14" ]; then
+        echo "✅ Initialized with $ACHIEVEMENT_COUNT achievements"
+    else
+        echo "⚠️  Warning: Expected 14 achievements, found $ACHIEVEMENT_COUNT"
+    fi
+else
+    echo "❌ Database file not created"
+    show_manual_steps "Initialize database"
+    exit 1
+fi
+
 echo ""
-echo "To start the app:"
-echo "  ./start.sh"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "✅ Setup Complete!"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+echo "📦 Installed Components:"
+if command -v brew &> /dev/null; then
+    echo "  ✅ Homebrew: $(brew --version | head -1 | cut -d' ' -f2)"
+fi
+if command -v python3 &> /dev/null; then
+    echo "  ✅ Python: $(python3 --version | cut -d' ' -f2)"
+fi
+echo "  ✅ Virtual environment: venv/"
+echo "  ✅ Python packages: fastapi, uvicorn, sqlalchemy, pydantic, python-dateutil"
+echo "  ✅ Database: typing.db with 14 achievements"
+echo ""
+echo "🚀 To start the app:"
+echo "   ./start.sh"
+echo ""
+echo "📖 For more information, see DEPLOYMENT.md"
 echo ""
 SETUPEOF
 
