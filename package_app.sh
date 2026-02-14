@@ -79,6 +79,119 @@ cat > "${PACKAGE_DIR}/setup.sh" << 'SETUPEOF'
 
 echo "🚀 Setting up Typing Practice App..."
 
+# Retry function with user prompts
+retry_command() {
+    local step_name="$1"
+    local command="$2"
+    local max_attempts=3
+    local attempt=1
+
+    while [ $attempt -le $max_attempts ]; do
+        echo ""
+        echo "⏳ $step_name (attempt $attempt/$max_attempts)..."
+
+        if eval "$command"; then
+            echo "✅ $step_name succeeded"
+            return 0
+        else
+            echo "❌ $step_name failed"
+
+            if [ $attempt -lt $max_attempts ]; then
+                echo ""
+                echo "Options:"
+                echo "  [r] Retry this step"
+                echo "  [s] Skip this step and continue"
+                echo "  [m] Show manual instructions"
+                echo "  [q] Quit setup"
+                read -p "Choose (r/s/m/q): " -n 1 choice
+                echo ""
+
+                case $choice in
+                    r|R)
+                        attempt=$((attempt + 1))
+                        continue
+                        ;;
+                    s|S)
+                        echo "⚠️  Skipping $step_name"
+                        return 1
+                        ;;
+                    m|M)
+                        show_manual_steps "$step_name"
+                        exit 1
+                        ;;
+                    q|Q)
+                        echo "Setup cancelled by user"
+                        exit 1
+                        ;;
+                    *)
+                        echo "Invalid choice, retrying..."
+                        attempt=$((attempt + 1))
+                        continue
+                        ;;
+                esac
+            else
+                echo "❌ $step_name failed after $max_attempts attempts"
+                echo "Run with manual mode: read manual instructions below"
+                show_manual_steps "$step_name"
+                exit 1
+            fi
+        fi
+    done
+}
+
+# Show manual instructions for failed steps
+show_manual_steps() {
+    local step_name="$1"
+
+    echo ""
+    echo "📖 Manual Instructions for: $step_name"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+    case "$step_name" in
+        "Install Homebrew")
+            echo "1. Visit: https://brew.sh"
+            echo "2. Copy and run the installation command in Terminal"
+            echo "3. Follow the prompts to install Xcode Command Line Tools if needed"
+            echo "4. After installation, run: brew --version"
+            echo "5. Then re-run this setup script"
+            ;;
+        "Install Python")
+            echo "Option 1 - Using Homebrew (recommended):"
+            echo "  brew install python@3.11"
+            echo ""
+            echo "Option 2 - Direct download:"
+            echo "  1. Visit: https://www.python.org/downloads/"
+            echo "  2. Download Python 3.11 or higher for macOS"
+            echo "  3. Run the installer"
+            echo "  4. Verify: python3 --version"
+            echo "  5. Then re-run this setup script"
+            ;;
+        "Install dependencies")
+            echo "Make sure you have:"
+            echo "  - Active internet connection"
+            echo "  - Virtual environment activated"
+            echo ""
+            echo "Try running manually:"
+            echo "  source venv/bin/activate"
+            echo "  pip install --upgrade pip"
+            echo "  pip install fastapi uvicorn sqlalchemy pydantic python-dateutil"
+            ;;
+        "Initialize database")
+            echo "After dependencies are installed, run:"
+            echo "  ./venv/bin/python initialize_achievements.py"
+            echo ""
+            echo "This creates backend/data/typing.db with achievements"
+            ;;
+        *)
+            echo "No specific manual instructions available"
+            echo "Check the error message above for details"
+            ;;
+    esac
+
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+}
+
 # Check Python version
 PYTHON_VERSION=$(python3 --version 2>&1 | sed -n 's/Python \([0-9]*\.[0-9]*\).*/\1/p')
 PYTHON_VERSION=${PYTHON_VERSION:-0.0}
