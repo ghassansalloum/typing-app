@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Practice App</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/keyboard.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <!-- Main App Container -->
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">⌨️ Typing Practice</h1>
+                <div class="header-right">
+                    <div id="profile-selector" class="profile-selector">
+                        <span class="current-profile">Select Profile</span>
+                    </div>
+                    <div id="user-stats" class="user-stats hidden">
+                        <div class="stat-item">
+                            <span class="stat-label">Level</span>
+                            <span class="stat-value" id="user-level">1</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Streak</span>
+                            <span class="stat-value" id="user-streak">0🔥</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="app-nav hidden" id="app-nav">
+            <a href="#/home" class="nav-link active" data-route="home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-text">Home</span>
+            </a>
+            <a href="#/practice" class="nav-link" data-route="practice">
+                <span class="nav-icon">⌨️</span>
+                <span class="nav-text">Practice</span>
+            </a>
+            <a href="#/analytics" class="nav-link" data-route="analytics">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Analytics</span>
+            </a>
+            <a href="#/achievements" class="nav-link" data-route="achievements">
+                <span class="nav-icon">🏆</span>
+                <span class="nav-text">Achievements</span>
+            </a>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="main-content">
+            <!-- Views will be dynamically loaded here -->
+        </main>
+
+        <!-- Profile Selection Modal -->
+        <div id="profile-modal" class="modal">
+            <div class="modal-content">
+                <h2>Select Your Profile</h2>
+                <div id="profile-list" class="profile-list">
+                    <!-- Profiles will be loaded here -->
+                </div>
+                <div class="modal-actions">
+                    <input type="text" id="new-profile-name" placeholder="Enter new profile name" class="input-text">
+                    <button id="create-profile-btn" class="btn btn-primary">Create Profile</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievement Popup -->
+        <div id="achievement-popup" class="achievement-popup hidden">
+            <div class="achievement-content">
+                <div class="achievement-icon">🏆</div>
+                <h3 class="achievement-title">Achievement Unlocked!</h3>
+                <p class="achievement-name"></p>
+                <p class="achievement-description"></p>
+                <div class="achievement-xp"></div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loading-spinner" class="loading-spinner hidden">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <!-- JavaScript Modules -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

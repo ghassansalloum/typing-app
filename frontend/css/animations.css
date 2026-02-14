@@ -1,0 +1,318 @@
+/* Achievement Popup */
+.achievement-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-2xl);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    z-index: 2000;
+    max-width: 400px;
+    width: 90%;
+    animation: achievementPopIn 0.5s ease forwards;
+}
+
+.achievement-popup.show {
+    animation: achievementPopIn 0.5s ease forwards;
+}
+
+.achievement-content {
+    text-align: center;
+    color: white;
+}
+
+.achievement-icon {
+    font-size: 4rem;
+    margin-bottom: var(--spacing-md);
+    animation: achievementIconBounce 0.6s ease 0.2s;
+}
+
+.achievement-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-sm);
+}
+
+.achievement-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+}
+
+.achievement-description {
+    font-size: 0.95rem;
+    opacity: 0.9;
+    margin-bottom: var(--spacing-md);
+}
+
+.achievement-xp {
+    font-size: 1.1rem;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    display: inline-block;
+}
+
+/* Confetti Effect */
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background-color: var(--primary-color);
+    top: -10px;
+    z-index: 1999;
+    animation: confettiFall 3s linear forwards;
+}
+
+@keyframes confettiFall {
+    to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* Level Up Banner */
+.level-up-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899);
+    color: white;
+    padding: var(--spacing-xl);
+    text-align: center;
+    z-index: 2000;
+    transform: translateY(-100%);
+    animation: bannerSlideDown 3s ease forwards;
+}
+
+.level-up-text {
+    font-size: 2rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.level-up-number {
+    font-size: 3rem;
+    font-weight: 900;
+    display: block;
+    margin-top: var(--spacing-sm);
+}
+
+/* Session Complete Card */
+.session-complete {
+    background-color: var(--surface-color);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-2xl);
+    max-width: 600px;
+    margin: var(--spacing-2xl) auto;
+    box-shadow: var(--shadow-lg);
+    animation: cardSlideUp 0.5s ease;
+}
+
+.session-complete-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.session-complete-icon {
+    font-size: 4rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.session-complete-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.session-complete-subtitle {
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+
+.session-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-md);
+    margin: var(--spacing-xl) 0;
+}
+
+.session-stat {
+    padding: var(--spacing-lg);
+    background-color: var(--bg-color);
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+.session-stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    display: block;
+    margin-bottom: var(--spacing-xs);
+}
+
+.session-stat-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.session-stat.improved .session-stat-value {
+    color: var(--success-color);
+}
+
+.session-stat.improved::after {
+    content: '↑';
+    color: var(--success-color);
+    font-size: 1.5rem;
+    margin-left: var(--spacing-xs);
+}
+
+/* Personal Best Badge */
+.personal-best-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: white;
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-left: var(--spacing-sm);
+    animation: badgePulse 1s ease infinite;
+}
+
+/* Streak Fire Animation */
+.streak-fire {
+    display: inline-block;
+    animation: fireFlicker 1.5s ease-in-out infinite;
+}
+
+/* Animations */
+@keyframes achievementPopIn {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes achievementIconBounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes bannerSlideDown {
+    0% {
+        transform: translateY(-100%);
+    }
+    20% {
+        transform: translateY(0);
+    }
+    80% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(-100%);
+    }
+}
+
+@keyframes cardSlideUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes badgePulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes fireFlicker {
+    0%, 100% {
+        transform: scale(1) rotate(-2deg);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1) rotate(2deg);
+        opacity: 0.9;
+    }
+}
+
+/* XP Gain Animation */
+.xp-gain {
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--success-color);
+    animation: xpFloat 2s ease forwards;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+@keyframes xpFloat {
+    0% {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-50%) translateY(-100px);
+        opacity: 0;
+    }
+}
+
+/* Progress Bar Fill Animation */
+.progress-fill.animate {
+    animation: progressGrow 1s ease forwards;
+}
+
+@keyframes progressGrow {
+    from {
+        width: 0;
+    }
+}
+
+/* Button Click Effect */
+.btn:active {
+    transform: scale(0.95);
+}
+
+/* Fade In */
+.fade-in {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
