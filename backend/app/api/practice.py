@@ -146,6 +146,11 @@ async def complete_session(
 
     profile.last_practice_date = today
 
+    # Analyze keystroke data and update error patterns
+    from app.services.analytics_engine import AnalyticsEngine
+    analytics = AnalyticsEngine(db)
+    analytics.update_user_patterns(profile.id, completion_data.keystroke_data)
+
     db.commit()
     db.refresh(session)
 

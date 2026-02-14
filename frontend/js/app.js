@@ -6,9 +6,9 @@ import { api } from './core/api.js';
 import { state } from './core/state.js';
 import { router } from './core/router.js';
 
-// Import views (will be created in next tasks)
+// Import views
+import { practiceView } from './views/practice.js';
 // import { homeView } from './views/home.js';
-// import { practiceView } from './views/practice.js';
 // import { analyticsView } from './views/analytics.js';
 // import { achievementsView } from './views/achievements.js';
 
@@ -23,16 +23,27 @@ async function init() {
 
     // Check if user has a profile selected
     const currentProfile = state.getCurrentProfile();
+    console.log('Current profile from state:', currentProfile);
+
     if (currentProfile) {
-        await loadProfile(currentProfile.id);
-        showNavigation();
+        console.log('Profile exists, loading it...');
+        try {
+            await loadProfile(currentProfile.id);
+            showNavigation();
+        } catch (error) {
+            console.error('Failed to load profile:', error);
+            // Profile doesn't exist anymore, clear it and show modal
+            state.setCurrentProfile(null);
+            showProfileModal();
+        }
     } else {
+        console.log('No profile, showing modal...');
         showProfileModal();
     }
 
-    // Register routes (temporary placeholders)
+    // Register routes
     router.register('home', homeViewPlaceholder);
-    router.register('practice', practiceViewPlaceholder);
+    router.register('practice', practiceView);  // Using real practice view now
     router.register('analytics', analyticsViewPlaceholder);
     router.register('achievements', achievementsViewPlaceholder);
 
@@ -56,12 +67,18 @@ function setupProfileSelector() {
  * Show profile selection modal
  */
 async function showProfileModal() {
+    console.log('📋 showProfileModal called');
     const modal = document.getElementById('profile-modal');
     const profileList = document.getElementById('profile-list');
     const createBtn = document.getElementById('create-profile-btn');
     const nameInput = document.getElementById('new-profile-name');
 
-    if (!modal || !profileList) return;
+    console.log('Elements found:', { modal: !!modal, profileList: !!profileList, createBtn: !!createBtn, nameInput: !!nameInput });
+
+    if (!modal || !profileList) {
+        console.error('❌ Modal or profileList not found!');
+        return;
+    }
 
     // Load profiles
     try {
@@ -88,19 +105,32 @@ async function showProfileModal() {
         });
 
         // Create profile handler
-        createBtn.onclick = async () => {
-            const name = nameInput.value.trim();
-            if (name) {
-                try {
-                    const newProfile = await api.createProfile(name);
-                    await selectProfile(newProfile.id);
-                    modal.classList.add('hidden');
-                    nameInput.value = '';
-                } catch (error) {
-                    alert(`Error creating profile: ${error.message}`);
+        console.log('Attaching create button handler...');
+        if (createBtn) {
+            createBtn.onclick = async () => {
+                console.log('✅ Create button clicked!');
+                const name = nameInput.value.trim();
+                console.log('Name entered:', name);
+                if (name) {
+                    try {
+                        console.log('Creating profile...');
+                        const newProfile = await api.createProfile(name);
+                        console.log('Profile created:', newProfile);
+                        await selectProfile(newProfile.id);
+                        modal.classList.add('hidden');
+                        nameInput.value = '';
+                    } catch (error) {
+                        console.error('Error creating profile:', error);
+                        alert(`Error creating profile: ${error.message}`);
+                    }
+                } else {
+                    console.warn('No name entered');
                 }
-            }
-        };
+            };
+            console.log('✅ Button handler attached');
+        } else {
+            console.error('❌ createBtn is null!');
+        }
 
         // Enter key handler
         nameInput.onkeypress = (e) => {

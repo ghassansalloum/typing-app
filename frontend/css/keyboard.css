@@ -113,6 +113,10 @@
     color: var(--text-secondary);
     user-select: none;
     margin-bottom: var(--spacing-xl);
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    max-width: 100%;
 }
 
 .char {

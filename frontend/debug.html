@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Typing Practice</title>
+    <style>
+        body { font-family: monospace; padding: 20px; }
+        .test { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .pass { background: #d4edda; }
+        .fail { background: #f8d7da; }
+        button { padding: 10px 20px; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Page</h1>
+
+    <div id="test-results"></div>
+
+    <hr>
+    <h2>Quick Test</h2>
+    <input type="text" id="test-input" placeholder="Enter name" style="padding: 10px; width: 300px;">
+    <button id="test-btn">Test Create Profile</button>
+    <div id="test-output" style="margin-top: 10px; padding: 10px; background: #f0f0f0;"></div>
+
+    <script type="module">
+        const results = document.getElementById('test-results');
+        const testBtn = document.getElementById('test-btn');
+        const testInput = document.getElementById('test-input');
+        const testOutput = document.getElementById('test-output');
+
+        function addTest(name, passed, details = '') {
+            const div = document.createElement('div');
+            div.className = `test ${passed ? 'pass' : 'fail'}`;
+            div.innerHTML = `<strong>${passed ? '✓' : '✗'} ${name}</strong><br>${details}`;
+            results.appendChild(div);
+        }
+
+        // Test 1: Check if backend is accessible
+        try {
+            const response = await fetch('http://127.0.0.1:8000/health');
+            const data = await response.json();
+            addTest('Backend Health Check', data.status === 'healthy', `Response: ${JSON.stringify(data)}`);
+        } catch (error) {
+            addTest('Backend Health Check', false, `Error: ${error.message}`);
+        }
+
+        // Test 2: Check if we can import modules
+        try {
+            const { api } = await import('./js/core/api.js');
+            addTest('Import API Module', true, 'API module loaded successfully');
+
+            // Test 3: Try to get profiles
+            try {
+                const profiles = await api.getProfiles();
+                addTest('Get Profiles', true, `Found ${profiles.length} profiles`);
+            } catch (error) {
+                addTest('Get Profiles', false, `Error: ${error.message}`);
+            }
+
+            // Test 4: Quick create profile test
+            testBtn.onclick = async () => {
+                const name = testInput.value.trim();
+                if (!name) {
+                    testOutput.textContent = 'Please enter a name';
+                    return;
+                }
+
+                testOutput.textContent = 'Creating profile...';
+                try {
+                    const profile = await api.createProfile(name);
+                    testOutput.textContent = `✓ Success! Created profile: ${JSON.stringify(profile, null, 2)}`;
+                    testOutput.style.background = '#d4edda';
+                } catch (error) {
+                    testOutput.textContent = `✗ Error: ${error.message}`;
+                    testOutput.style.background = '#f8d7da';
+                }
+            };
+
+        } catch (error) {
+            addTest('Import API Module', false, `Error: ${error.message}`);
+        }
+
+        // Test 5: Check if state module works
+        try {
+            const { state } = await import('./js/core/state.js');
+            addTest('Import State Module', true, 'State module loaded');
+        } catch (error) {
+            addTest('Import State Module', false, `Error: ${error.message}`);
+        }
+
+        // Test 6: Check if router works
+        try {
+            const { router } = await import('./js/core/router.js');
+            addTest('Import Router Module', true, 'Router module loaded');
+        } catch (error) {
+            addTest('Import Router Module', false, `Error: ${error.message}`);
+        }
+
+    </script>
+</body>
+</html>

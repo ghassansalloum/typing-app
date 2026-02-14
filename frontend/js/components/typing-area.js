@@ -12,6 +12,7 @@ export class TypingArea {
         this.errors = {};
         this.startTime = null;
         this.isActive = false;
+        this.wasActiveBeforeBlur = false;  // Track if we should resume on focus
 
         // Performance tracking
         this.lastKeystrokeTime = 0;
@@ -112,22 +113,37 @@ export class TypingArea {
      * Attach event listeners
      */
     attachEventListeners() {
-        // Use keydown for fastest response
-        document.addEventListener('keydown', this.handleKeyDown.bind(this));
-
-        // Prevent default on keypress to avoid typing in other elements
-        document.addEventListener('keypress', (e) => {
+        // Store bound handler for cleanup
+        this.boundKeyDownHandler = this.handleKeyDown.bind(this);
+        this.boundKeypressHandler = (e) => {
             if (this.isActive) {
                 e.preventDefault();
             }
-        });
-
-        // Handle focus loss
-        window.addEventListener('blur', () => {
+        };
+        this.boundBlurHandler = () => {
             if (this.isActive) {
+                console.log('Window lost focus, pausing typing...');
+                this.wasActiveBeforeBlur = true;
                 this.pause();
             }
-        });
+        };
+        this.boundFocusHandler = () => {
+            if (this.wasActiveBeforeBlur && !this.isActive) {
+                console.log('Window gained focus, resuming typing...');
+                this.wasActiveBeforeBlur = false;
+                this.resume();
+            }
+        };
+
+        // Use keydown for fastest response
+        document.addEventListener('keydown', this.boundKeyDownHandler);
+
+        // Prevent default on keypress to avoid typing in other elements
+        document.addEventListener('keypress', this.boundKeypressHandler);
+
+        // Handle focus loss/gain
+        window.addEventListener('blur', this.boundBlurHandler);
+        window.addEventListener('focus', this.boundFocusHandler);
     }
 
     /**
@@ -286,14 +302,14 @@ export class TypingArea {
 
         if (this.onComplete) {
             this.onComplete({
-                durationSeconds,
-                totalCharacters: this.totalCharacters,
-                correctCharacters: this.correctCharacters,
-                incorrectCharacters: this.incorrectCharacters,
-                wpm,
-                accuracy,
-                keystrokes: this.keystrokes,
-                errors: this.errors,
+                duration_seconds: Math.floor(durationSeconds),  // Convert to integer
+                total_characters: this.totalCharacters,
+                correct_characters: this.correctCharacters,
+                incorrect_characters: this.incorrectCharacters,
+                wpm: Math.round(wpm),
+                accuracy: Math.round(accuracy),
+                keystroke_data: this.keystrokes,
+                error_analysis: this.errors,
             });
         }
     }
@@ -338,6 +354,21 @@ export class TypingArea {
      */
     destroy() {
         this.isActive = false;
-        document.removeEventListener('keydown', this.handleKeyDown);
+
+        // Remove all event listeners
+        if (this.boundKeyDownHandler) {
+            document.removeEventListener('keydown', this.boundKeyDownHandler);
+        }
+        if (this.boundKeypressHandler) {
+            document.removeEventListener('keypress', this.boundKeypressHandler);
+        }
+        if (this.boundBlurHandler) {
+            window.removeEventListener('blur', this.boundBlurHandler);
+        }
+        if (this.boundFocusHandler) {
+            window.removeEventListener('focus', this.boundFocusHandler);
+        }
+
+        console.log('TypingArea destroyed and cleaned up');
     }
 }

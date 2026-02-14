@@ -18,7 +18,10 @@ app = FastAPI(
 # CORS middleware for local development
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8000", "http://127.0.0.1:8000"],
+    allow_origins=[
+        "http://localhost:8000", "http://127.0.0.1:8000",
+        "http://localhost:8001", "http://127.0.0.1:8001"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -30,10 +33,11 @@ if os.path.exists(frontend_path):
     app.mount("/static", StaticFiles(directory=frontend_path), name="static")
 
 # Import and include routers
-from app.api import profiles, practice
+from app.api import profiles, practice, content
 
 app.include_router(profiles.router, prefix="/api/profiles", tags=["profiles"])
 app.include_router(practice.router, prefix="/api/sessions", tags=["sessions"])
+app.include_router(content.router, prefix="/api/content", tags=["content"])
 
 @app.get("/")
 async def root():
