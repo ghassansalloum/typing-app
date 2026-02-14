@@ -80,7 +80,8 @@ cat > "${PACKAGE_DIR}/setup.sh" << 'SETUPEOF'
 echo "🚀 Setting up Typing Practice App..."
 
 # Check Python version
-PYTHON_VERSION=$(python3 --version 2>&1 | sed -n 's/Python \([0-9]*\.[0-9]*\).*/\1/p' || echo "0.0")
+PYTHON_VERSION=$(python3 --version 2>&1 | sed -n 's/Python \([0-9]*\.[0-9]*\).*/\1/p')
+PYTHON_VERSION=${PYTHON_VERSION:-0.0}
 REQUIRED_VERSION="3.9"
 
 if [ "$(printf '%s\n' "$REQUIRED_VERSION" "$PYTHON_VERSION" | sort -V | head -n1)" != "$REQUIRED_VERSION" ]; then
