@@ -10,6 +10,7 @@ import { router } from './core/router.js';
 import { practiceView } from './views/practice.js';
 import { achievementsView } from './views/achievements.js';
 import { analyticsView } from './views/analytics.js';
+import { settingsView } from './views/settings.js';
 // import { homeView } from './views/home.js';
 
 /**
@@ -46,6 +47,7 @@ async function init() {
     router.register('practice', practiceView);  // Using real practice view now
     router.register('analytics', analyticsView);  // Using real analytics view now
     router.register('achievements', achievementsView);  // Using real achievements view now
+    router.register('settings', settingsView);  // Using real settings view now
 
     // Handle initial route
     router.handleRoute();
@@ -58,8 +60,82 @@ async function init() {
  */
 function setupProfileSelector() {
     const profileSelector = document.getElementById('profile-selector');
-    if (profileSelector) {
-        profileSelector.addEventListener('click', showProfileModal);
+    const dropdown = document.getElementById('profile-dropdown');
+
+    if (!profileSelector) return;
+
+    // Toggle dropdown on click
+    profileSelector.addEventListener('click', async (e) => {
+        e.stopPropagation();
+
+        // If dropdown is already shown, hide it
+        if (!dropdown.classList.contains('hidden')) {
+            dropdown.classList.add('hidden');
+            return;
+        }
+
+        // Load and show dropdown
+        await updateProfileDropdown();
+        dropdown.classList.remove('hidden');
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!profileSelector.contains(e.target)) {
+            dropdown.classList.add('hidden');
+        }
+    });
+}
+
+/**
+ * Update profile dropdown with current profiles
+ */
+async function updateProfileDropdown() {
+    const dropdown = document.getElementById('profile-dropdown');
+    if (!dropdown) return;
+
+    try {
+        const profiles = await api.getProfiles();
+        const currentProfile = state.getCurrentProfile();
+
+        dropdown.innerHTML = `
+            ${profiles.map(profile => `
+                <div class="dropdown-item ${currentProfile && currentProfile.id === profile.id ? 'active' : ''}"
+                     data-profile-id="${profile.id}">
+                    <div class="dropdown-profile-info">
+                        <div class="dropdown-profile-name">${profile.name}</div>
+                        <div class="dropdown-profile-meta">Level ${profile.current_level} • ${profile.streak_days}🔥</div>
+                    </div>
+                </div>
+            `).join('')}
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item dropdown-action" id="manage-profiles-btn">
+                <span>➕ Manage Profiles...</span>
+            </div>
+        `;
+
+        // Add click handlers for profile selection
+        dropdown.querySelectorAll('.dropdown-item[data-profile-id]').forEach(item => {
+            item.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const profileId = parseInt(item.dataset.profileId);
+                await selectProfile(profileId);
+                dropdown.classList.add('hidden');
+            });
+        });
+
+        // Add handler for manage profiles
+        const manageBtn = document.getElementById('manage-profiles-btn');
+        if (manageBtn) {
+            manageBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.classList.add('hidden');
+                showProfileModal();
+            });
+        }
+
+    } catch (error) {
+        console.error('Error loading profiles for dropdown:', error);
     }
 }
 
@@ -90,17 +166,56 @@ async function showProfileModal() {
             <div class="profile-item" data-profile-id="${profile.id}">
                 <div class="profile-info">
                     <div class="profile-name">${profile.name}</div>
-                    <div class="profile-meta">Level ${profile.current_level} • ${profile.streak_days}🔥 streak</div>
+                    <div class="profile-meta">Level ${profile.current_level} • ${profile.streak_days}🔥 streak • ${profile.total_practice_time > 0 ? Math.floor(profile.total_practice_time / 60) + 'm' : '0m'} practice</div>
                 </div>
+                <button class="profile-delete-btn" data-profile-id="${profile.id}" title="Delete profile">
+                    🗑️
+                </button>
             </div>
         `).join('');
 
-        // Add click handlers
+        // Add click handlers for selecting profiles
         profileList.querySelectorAll('.profile-item').forEach(item => {
-            item.addEventListener('click', async () => {
+            item.addEventListener('click', async (e) => {
+                // Don't select if clicking delete button
+                if (e.target.classList.contains('profile-delete-btn')) {
+                    return;
+                }
                 const profileId = parseInt(item.dataset.profileId);
                 await selectProfile(profileId);
                 modal.classList.add('hidden');
+            });
+        });
+
+        // Add delete button handlers
+        profileList.querySelectorAll('.profile-delete-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const profileId = parseInt(btn.dataset.profileId);
+                const profile = profiles.find(p => p.id === profileId);
+
+                const confirmed = confirm(
+                    `Delete profile "${profile.name}"?\n\n` +
+                    `This will permanently delete all sessions, achievements, and statistics.\n\n` +
+                    `This action cannot be undone!`
+                );
+
+                if (!confirmed) return;
+
+                try {
+                    await api.deleteProfile(profileId);
+
+                    // If deleted current profile, clear it
+                    const currentProfile = state.getCurrentProfile();
+                    if (currentProfile && currentProfile.id === profileId) {
+                        state.setCurrentProfile(null);
+                    }
+
+                    // Reload profile list
+                    await showProfileModal();
+                } catch (error) {
+                    alert(`Failed to delete profile: ${error.message}`);
+                }
             });
         });
 

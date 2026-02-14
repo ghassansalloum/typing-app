@@ -15,6 +15,9 @@ router = APIRouter()
 class ProfileCreate(BaseModel):
     name: str
 
+class ProfileUpdate(BaseModel):
+    name: str
+
 class ProfileSettings(BaseModel):
     theme: str = "light"
     show_keyboard: bool = True
@@ -72,6 +75,27 @@ async def get_profile(profile_id: int, db: Session = Depends(get_db)):
     profile = db.query(Profile).filter(Profile.id == profile_id).first()
     if not profile:
         raise HTTPException(status_code=404, detail="Profile not found")
+    return profile
+
+
+@router.put("/{profile_id}", response_model=ProfileResponse)
+async def update_profile(profile_id: int, profile_data: ProfileUpdate, db: Session = Depends(get_db)):
+    """Update profile name."""
+    profile = db.query(Profile).filter(Profile.id == profile_id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Profile not found")
+
+    # Check if new name already exists (for different profile)
+    existing = db.query(Profile).filter(
+        Profile.name == profile_data.name,
+        Profile.id != profile_id
+    ).first()
+    if existing:
+        raise HTTPException(status_code=400, detail="Profile name already exists")
+
+    profile.name = profile_data.name
+    db.commit()
+    db.refresh(profile)
     return profile
 
 

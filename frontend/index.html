@@ -6,10 +6,10 @@
     <title>Typing Practice App</title>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=3">
-    <link rel="stylesheet" href="css/components.css?v=3">
-    <link rel="stylesheet" href="css/keyboard.css?v=3">
-    <link rel="stylesheet" href="css/animations.css?v=3">
+    <link rel="stylesheet" href="css/main.css?v=4">
+    <link rel="stylesheet" href="css/components.css?v=4">
+    <link rel="stylesheet" href="css/keyboard.css?v=4">
+    <link rel="stylesheet" href="css/animations.css?v=4">
 </head>
 <body>
     <!-- Main App Container -->
@@ -21,6 +21,10 @@
                 <div class="header-right">
                     <div id="profile-selector" class="profile-selector">
                         <span class="current-profile">Select Profile</span>
+                        <span class="profile-dropdown-arrow">▼</span>
+                        <div id="profile-dropdown" class="profile-dropdown hidden">
+                            <!-- Profiles will be populated here -->
+                        </div>
                     </div>
                     <div id="user-stats" class="user-stats hidden">
                         <div class="stat-item">
@@ -53,6 +57,10 @@
             <a href="#/achievements" class="nav-link" data-route="achievements">
                 <span class="nav-icon">🏆</span>
                 <span class="nav-text">Achievements</span>
+            </a>
+            <a href="#/settings" class="nav-link" data-route="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-text">Settings</span>
             </a>
         </nav>
 
@@ -93,6 +101,6 @@
     </div>
 
     <!-- JavaScript Modules -->
-    <script type="module" src="js/app.js?v=10"></script>
+    <script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>

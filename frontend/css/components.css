@@ -604,3 +604,215 @@
 .sessions-table tbody tr:hover {
     background-color: var(--bg-color);
 }
+
+/* ==================== Profile Management ==================== */
+
+/* Profile Selector Dropdown */
+.profile-selector {
+    position: relative;
+    cursor: pointer;
+}
+
+.profile-dropdown-arrow {
+    margin-left: var(--spacing-xs);
+    font-size: 0.7rem;
+    opacity: 0.7;
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: var(--spacing-xs);
+    background-color: var(--surface-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    min-width: 250px;
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+.dropdown-item {
+    padding: var(--spacing-md);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item:hover {
+    background-color: var(--bg-color);
+}
+
+.dropdown-item.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.dropdown-item.active .dropdown-profile-meta {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.dropdown-profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.dropdown-profile-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.dropdown-profile-meta {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.dropdown-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: var(--spacing-xs) 0;
+}
+
+.dropdown-action {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+/* Profile Modal - Enhanced */
+.profile-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-lg);
+    background-color: var(--surface-color);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+}
+
+.profile-item:hover {
+    border-color: var(--primary-color);
+    background-color: var(--bg-color);
+}
+
+.profile-info {
+    flex: 1;
+}
+
+.profile-delete-btn {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    opacity: 0.6;
+    transition: all 0.2s ease;
+}
+
+.profile-delete-btn:hover {
+    opacity: 1;
+    background-color: var(--error-color);
+    transform: scale(1.1);
+}
+
+/* Settings View */
+.settings-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: var(--spacing-xl);
+}
+
+.settings-header {
+    text-align: center;
+    margin-bottom: var(--spacing-2xl);
+}
+
+.settings-subtitle {
+    color: var(--text-secondary);
+    margin-top: var(--spacing-sm);
+}
+
+.settings-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.settings-group {
+    margin-bottom: var(--spacing-xl);
+}
+
+.settings-label {
+    display: block;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.settings-value {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.settings-input-group {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: center;
+}
+
+.settings-input-group .input-text {
+    flex: 1;
+}
+
+.settings-status {
+    margin-top: var(--spacing-sm);
+    font-size: 0.9rem;
+    min-height: 20px;
+}
+
+/* Danger Zone */
+.danger-zone {
+    border: 2px solid var(--error-color);
+    background-color: rgba(239, 68, 68, 0.05);
+}
+
+.danger-zone-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-xl);
+}
+
+.btn-danger {
+    background-color: var(--error-color);
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #dc2626;
+}
+
+/* Input styling */
+.input-text {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-family: inherit;
+    background-color: var(--surface-color);
+    color: var(--text-primary);
+    transition: border-color 0.2s ease;
+}
+
+.input-text:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
