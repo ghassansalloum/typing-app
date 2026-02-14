@@ -228,17 +228,51 @@ fi
 
 echo ""
 
-# Check Python version
-PYTHON_VERSION=$(python3 --version 2>&1 | sed -n 's/Python \([0-9]*\.[0-9]*\).*/\1/p')
-PYTHON_VERSION=${PYTHON_VERSION:-0.0}
-REQUIRED_VERSION="3.9"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🐍 Checking Python..."
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-if [ "$(printf '%s\n' "$REQUIRED_VERSION" "$PYTHON_VERSION" | sort -V | head -n1)" != "$REQUIRED_VERSION" ]; then
-    echo "❌ Python 3.9 or higher is required. Current: $PYTHON_VERSION"
-    exit 1
+REQUIRED_VERSION="3.9"
+PYTHON_CMD=""
+
+# Check for python3 command
+if command -v python3 &> /dev/null; then
+    PYTHON_VERSION=$(python3 --version 2>&1 | sed -n 's/Python \([0-9]*\.[0-9]*\).*/\1/p')
+    PYTHON_VERSION=${PYTHON_VERSION:-0.0}
+
+    # Compare versions
+    if [ "$(printf '%s\n' "$REQUIRED_VERSION" "$PYTHON_VERSION" | sort -V | head -n1)" = "$REQUIRED_VERSION" ]; then
+        echo "✅ Python $PYTHON_VERSION detected (>= $REQUIRED_VERSION required)"
+        PYTHON_CMD="python3"
+    else
+        echo "⚠️  Python $PYTHON_VERSION is too old (>= $REQUIRED_VERSION required)"
+        PYTHON_CMD=""
+    fi
+else
+    echo "⚠️  python3 command not found"
 fi
 
-echo "✅ Python version: $PYTHON_VERSION"
+# Install Python if needed
+if [ -z "$PYTHON_CMD" ]; then
+    echo ""
+    echo "📦 Installing Python 3.11 via Homebrew..."
+
+    retry_command "Install Python" "brew install python@3.11"
+
+    # Verify Python installation
+    if command -v python3 &> /dev/null; then
+        PYTHON_VERSION=$(python3 --version 2>&1 | sed -n 's/Python \([0-9]*\.[0-9]*\).*/\1/p')
+        PYTHON_VERSION=${PYTHON_VERSION:-0.0}
+        echo "✅ Python $PYTHON_VERSION installed successfully"
+        PYTHON_CMD="python3"
+    else
+        echo "❌ Python installation failed"
+        show_manual_steps "Install Python"
+        exit 1
+    fi
+fi
+
+echo ""
 
 # Create virtual environment
 echo "📦 Creating virtual environment..."
