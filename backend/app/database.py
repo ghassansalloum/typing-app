@@ -52,3 +52,11 @@ def init_db():
     # Create tables
     Base.metadata.create_all(bind=engine)
     print(f"Database initialized at: {DB_PATH}")
+
+    # Create auto-backup if database exists
+    if os.path.exists(DB_PATH) and os.path.getsize(DB_PATH) > 0:
+        try:
+            from app.utils.backup import auto_backup_on_startup
+            auto_backup_on_startup(DB_PATH)
+        except Exception as e:
+            print(f"Auto-backup skipped: {e}")

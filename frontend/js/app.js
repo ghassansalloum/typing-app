@@ -9,8 +9,8 @@ import { router } from './core/router.js';
 // Import views
 import { practiceView } from './views/practice.js';
 import { achievementsView } from './views/achievements.js';
+import { analyticsView } from './views/analytics.js';
 // import { homeView } from './views/home.js';
-// import { analyticsView } from './views/analytics.js';
 
 /**
  * Initialize the application
@@ -44,7 +44,7 @@ async function init() {
     // Register routes
     router.register('home', homeViewPlaceholder);
     router.register('practice', practiceView);  // Using real practice view now
-    router.register('analytics', analyticsViewPlaceholder);
+    router.register('analytics', analyticsView);  // Using real analytics view now
     router.register('achievements', achievementsView);  // Using real achievements view now
 
     // Handle initial route
@@ -209,8 +209,15 @@ function showNavigation() {
 
 // ==================== Temporary View Placeholders ====================
 
-function homeViewPlaceholder() {
+async function homeViewPlaceholder() {
     const mainContent = document.getElementById('main-content');
+    const profile = state.getCurrentProfile();
+
+    if (!profile) {
+        mainContent.innerHTML = `<div class="card text-center"><p>Please select a profile</p></div>`;
+        return;
+    }
+
     mainContent.innerHTML = `
         <div class="card text-center">
             <h2 class="card-title">🏠 Welcome to Typing Practice!</h2>
@@ -244,8 +251,44 @@ function homeViewPlaceholder() {
                     Start Practice Session
                 </a>
             </div>
+
+            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                <h3 style="margin-bottom: 1rem;">💾 Backup & Export</h3>
+                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <button id="create-backup-btn" class="btn btn-secondary">Create Backup</button>
+                    <button id="export-data-btn" class="btn btn-secondary">Export My Data</button>
+                </div>
+                <div id="backup-status" style="margin-top: 1rem; color: var(--success-color);"></div>
+            </div>
         </div>
     `;
+
+    // Add event listeners
+    document.getElementById('create-backup-btn').addEventListener('click', async () => {
+        const statusEl = document.getElementById('backup-status');
+        try {
+            statusEl.textContent = 'Creating backup...';
+            const result = await api.createBackup();
+            statusEl.textContent = '✅ Backup created successfully!';
+            setTimeout(() => statusEl.textContent = '', 3000);
+        } catch (error) {
+            statusEl.style.color = 'var(--error-color)';
+            statusEl.textContent = `❌ Failed: ${error.message}`;
+        }
+    });
+
+    document.getElementById('export-data-btn').addEventListener('click', async () => {
+        const statusEl = document.getElementById('backup-status');
+        try {
+            statusEl.textContent = 'Exporting data...';
+            api.downloadProfileExport(profile.id);
+            statusEl.textContent = '✅ Download started!';
+            setTimeout(() => statusEl.textContent = '', 3000);
+        } catch (error) {
+            statusEl.style.color = 'var(--error-color)';
+            statusEl.textContent = `❌ Failed: ${error.message}`;
+        }
+    });
 }
 
 function practiceViewPlaceholder() {

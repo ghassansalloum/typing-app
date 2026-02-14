@@ -396,3 +396,211 @@
     color: var(--text-secondary);
     font-size: 1.1rem;
 }
+
+/* ==================== Analytics View ==================== */
+
+.analytics-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--spacing-xl);
+}
+
+.analytics-header {
+    text-align: center;
+    margin-bottom: var(--spacing-2xl);
+}
+
+.analytics-subtitle {
+    color: var(--text-secondary);
+    margin-top: var(--spacing-sm);
+}
+
+.analytics-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: var(--spacing-lg);
+    color: var(--text-primary);
+}
+
+/* Progress Chart */
+.progress-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 250px;
+    padding: var(--spacing-lg);
+    gap: 4px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.chart-bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
+.chart-bars {
+    width: 100%;
+    height: 220px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+}
+
+.chart-bar {
+    flex: 1;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    min-height: 2px;
+}
+
+.chart-bar:hover {
+    opacity: 0.8;
+}
+
+.chart-bar-wpm {
+    background-color: var(--primary-color);
+}
+
+.chart-bar-accuracy {
+    background-color: var(--success-color);
+}
+
+.chart-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: var(--spacing-xs);
+    text-align: center;
+}
+
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-md);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-sm);
+}
+
+/* Error Patterns */
+.error-patterns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.error-pattern-item {
+    display: grid;
+    grid-template-columns: 60px 1fr 140px;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.error-key {
+    font-family: 'Courier New', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: center;
+    padding: var(--spacing-sm);
+    background-color: var(--bg-color);
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border-color);
+}
+
+.error-bar-container {
+    height: 24px;
+    background-color: var(--bg-color);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.error-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--error-color), #ff6b6b);
+    border-radius: var(--radius-sm);
+    transition: width 0.5s ease;
+}
+
+.error-count {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    text-align: right;
+}
+
+/* Recommendations */
+.recommendations {
+    margin-top: var(--spacing-xl);
+    padding: var(--spacing-lg);
+    background-color: var(--bg-color);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--primary-color);
+}
+
+.recommendations-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-primary);
+}
+
+.recommendations-list {
+    margin: 0;
+    padding-left: var(--spacing-lg);
+}
+
+.recommendations-list li {
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-secondary);
+}
+
+/* Sessions Table */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.sessions-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sessions-table thead {
+    background-color: var(--bg-color);
+}
+
+.sessions-table th {
+    padding: var(--spacing-md);
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.sessions-table td {
+    padding: var(--spacing-md);
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sessions-table tbody tr:hover {
+    background-color: var(--bg-color);
+}

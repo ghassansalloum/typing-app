@@ -127,6 +127,10 @@ class APIClient {
         return this.request(`/api/analytics/error-patterns?profile_id=${profileId}`);
     }
 
+    async getRecentSessions(profileId, limit = 10) {
+        return this.request(`/api/analytics/recent-sessions?profile_id=${profileId}&limit=${limit}`);
+    }
+
     // ==================== Achievement Endpoints ====================
 
     async getAchievements() {
@@ -142,6 +146,35 @@ class APIClient {
             method: 'POST',
             body: JSON.stringify({ profile_id: profileId }),
         });
+    }
+
+    // ==================== Backup Endpoints ====================
+
+    async createBackup() {
+        return this.request('/api/backup/create', {
+            method: 'POST',
+        });
+    }
+
+    async listBackups() {
+        return this.request('/api/backup/list');
+    }
+
+    async exportProfile(profileId) {
+        return this.request('/api/backup/export/profile', {
+            method: 'POST',
+            body: JSON.stringify({ profile_id: profileId }),
+        });
+    }
+
+    async downloadProfileExport(profileId) {
+        // Special handling for file download
+        const url = `${this.baseURL}/api/backup/export/profile/${profileId}/download`;
+        window.open(url, '_blank');
+    }
+
+    async getBackupStats() {
+        return this.request('/api/backup/stats');
     }
 }
 
